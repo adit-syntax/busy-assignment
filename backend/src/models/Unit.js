@@ -5,7 +5,6 @@ const unitSchema = new mongoose.Schema(
     unitNumber: {
       type: String,
       required: true,
-      unique: true,
       trim: true,
     },
     address: {
