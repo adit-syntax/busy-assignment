@@ -11,7 +11,7 @@ Fill this in and commit it. This is the first file we open.
 
 - The backend API is hosted on Render's free tier, so if it has been idle, the first login or API request may take 30–60 seconds to wake up.
 - Demo data is pre-seeded with 10 active units, 1 archived unit (`D-401` with preserved payment and maintenance history), 14 maintenance requests across all 4 statuses, and 8 weeks of resolved request history for the dashboard chart.
-- Default `RENT_GRACE_DAYS` is set to `2` in `.env.example` so overdue rent alerts are visible immediately after the 2nd of the month.
+- Default `RENT_GRACE_DAYS` is set to `1` in `.env.example` so overdue rent alerts are visible immediately after the 1st of the month.
 
 ## Demo credentials
 

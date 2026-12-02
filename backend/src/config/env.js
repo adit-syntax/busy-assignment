@@ -8,5 +8,5 @@ export const env = {
   jwtSecret: process.env.JWT_SECRET || 'vasati-dev-secret-change-in-prod',
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '7d',
   corsOrigin: process.env.CORS_ORIGIN || 'http://localhost:5173',
-  rentGraceDays: Number(process.env.RENT_GRACE_DAYS || 2),
+  rentGraceDays: Number(process.env.RENT_GRACE_DAYS || 1),
 };
