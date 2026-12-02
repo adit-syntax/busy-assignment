@@ -6,6 +6,7 @@ import mongoose from 'mongoose';
 import request from 'supertest';
 import { createApp } from '../src/app.js';
 import { computeActiveRentAlerts } from '../src/controllers/alertController.js';
+import { runSeed } from '../src/seed.js';
 import { MaintenanceEvent } from '../src/models/MaintenanceEvent.js';
 import { MaintenanceRequest, REQUEST_STATUSES } from '../src/models/MaintenanceRequest.js';
 import { RentPayment } from '../src/models/RentPayment.js';
@@ -278,5 +279,25 @@ describe('Goal 7 & 10: Bulk Rent Classification, CSV Export, and Month-Aware Ale
     // In 2027-01 after grace period, unit1 alert returns!
     const janAlerts = await computeActiveRentAlerts(janAfterGrace, 5);
     assert.equal(janAlerts.alerts.length, 2);
+  });
+});
+
+describe('Goal 8 & Seed Data: Dashboard and Demo Seed Integrity', () => {
+  it('seeds demo data and populates manager dashboard KPIs and 8-week chart', async () => {
+    const seeded = await runSeed();
+    assert.equal(seeded.usersCount, 4);
+    assert.equal(seeded.unitsCount, 11);
+    assert.equal(seeded.requestsCount, 14);
+
+    const mgrToken = await loginAs('manager@vasati.demo', 'Manager@123');
+    const dash = await request(app)
+      .get('/api/dashboard')
+      .set('Authorization', `Bearer ${mgrToken}`);
+
+    assert.equal(dash.status, 200);
+    assert.equal(dash.body.kpis.openRequests, 6);
+    assert.equal(dash.body.resolvedPerWeek.length, 8);
+    assert.ok(dash.body.kpis.rentCollectedThisMonth > 0);
+    assert.ok(dash.body.byContractor.length >= 3);
   });
 });

@@ -24,7 +24,7 @@ export async function runSeed() {
     Unit.deleteMany({}),
     RentPayment.deleteMany({}),
     MaintenanceRequest.deleteMany({}),
-    MaintenanceEvent.deleteMany({}),
+    MaintenanceEvent.collection.deleteMany({}),
     AlertDismissal.deleteMany({}),
   ]);
 
