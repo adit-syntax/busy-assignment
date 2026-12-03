@@ -1,58 +1,65 @@
 # AI prompts
 
-Short log of the prompts used while building Vasati, in order.
+I used AI while building Vasati. These are the prompts I actually ran, grouped by task, with what I changed. Prompts are short on purpose.
 
-## Project planning and schema
+## Planning and schema
 
-### Prompt
-`Read the assignment README and draft a clear PRD and folder layout for a MERN app (frontend/, backend/, docs/) covering all 10 goals.`
+**Prompt:** Read the assignment README and write a PRD for a MERN build. Cover all 10 goals, the folders, and the demo users.
 
-### What you got
-A full breakdown of all 10 goals, API routes, 6 MongoDB collections, and a commit plan.
+**Result:** a full goal list, API list, and six MongoDB collections.
 
-### What you corrected
-Changed the default `RENT_GRACE_DAYS` from 5 to 2 in `.env.example` so overdue rent alerts show up immediately when testing on the 3rd of the month, and removed extra stretch features from the main plan.
+**Fix:** it set the rent grace period to 5 days in one place and 2 in another. I made `RENT_GRACE_DAYS` one env value and set the example to `1` so overdue alerts show up while testing early in the month.
 
-## Backend models, auth, and lifecycle
+## Backend models and auth
 
-### Prompt
-`Create the Mongoose models (User, Unit, RentPayment, MaintenanceRequest, MaintenanceEvent, AlertDismissal), JWT auth middleware, and strict status transition validator.`
+**Prompt:** Create the Mongoose models, JWT login, and role middleware. Keep it simple and server-enforced.
 
-### What you got
-Working models, role guards (`MANAGER` / `CONTRACTOR`), and `validateStatusTransition`.
+**Result:** working models and `MANAGER` / `CONTRACTOR` guards.
 
-### What you corrected
-Removed `unique: true` from the `unitNumber` field definition in `Unit.js` because `unitSchema.index({ unitNumber: 1 }, { unique: true })` was already declared and Mongoose printed a duplicate index warning during tests.
+**Fix:** it gave `unitNumber` both `unique: true` and a separate unique index, which printed a duplicate index warning. I kept the index and removed the field option.
 
-## Maintenance requests search and contractor access
+## Lifecycle and search
 
-### Prompt
-`Build the /api/requests endpoints with server-side search, filters, priority/status sorting, pagination with totalMatches, and contractor assignment rules.`
+**Prompt:** Build the request status rules. Reopening a resolved request must go to Triaged. Add server-side search, filters, sorting, and paging with a total count.
 
-### What you got
-MongoDB aggregation pipeline with `$facet` for paginated items + total count, and manager-only contractor assignment routes.
+**Result:** a clean transition table and one MongoDB aggregation using `$facet`.
 
-### What you corrected
-Added `GET /api/requests/units-lookup` returning only unit numbers and addresses so contractors can pick a unit when creating a request without gaining access to `/api/units` (which contains monthly rent and tenant data).
+**Fix:** the first version filtered where the contractor check should have been. I moved the contractor scope into the `$match` so a contractor can only ever load their own requests.
 
-## Seed data and integration tests
+## Seed and tests
 
-### Prompt
-`Write a seed script with realistic units, payments, 8 weeks of resolved maintenance requests, and node:test integration tests covering RBAC, state machine, bulk rent, and alerts.`
+**Prompt:** Write a seed with realistic units, payments, and 8 weeks of resolved requests. Add node:test tests for RBAC, the status rules, bulk rent, and alerts.
 
-### What you got
-6 passing API tests and a complete `seed.js` script.
+**Result:** a full seed and a passing integration test suite.
 
-### What you corrected
-When I added a test calling `runSeed()`, it failed because `MaintenanceEvent.deleteMany({})` triggered the Mongoose `pre('deleteMany')` immutability hook I had added for Goal 9. I updated `seed.js` to use `MaintenanceEvent.collection.deleteMany({})` directly during seed resets while keeping the Mongoose hook active for all normal app queries.
+**Fix:** the seed reset failed because `MaintenanceEvent.deleteMany()` hit the immutability hook. I reset with `MaintenanceEvent.collection.deleteMany()` in the seed only and left the hook on for normal app use.
 
-## Frontend UI
+## Frontend
 
-### Prompt
-`Build the React + Vite + Tailwind frontend pages for Dashboard (with 8-week bar chart), Units, Bulk Rent CSV, Alerts with nav badge, and Requests with timeline.`
+**Prompt:** Build the React pages for dashboard, units, requests, bulk rent, and alerts. Keep it responsive.
 
-### What you got
-Responsive sidebar layout, role-scoped navigation, all 7 pages, and `vercel.json` for SPA routing.
+**Result:** every app screen and a working sidebar.
 
-### What you corrected
-Added one-click demo login fill buttons on `LoginPage.jsx` for both Manager and Contractor roles so reviewers can test both permission levels without copy-pasting credentials manually.
+**What went wrong:** the first pass looked like a generic admin template. Everything was the same white card on slate. I threw that styling out and rebuilt it around a brand palette and a real landing page. The pages also linked `/` as the dashboard, so I split the routes: `/` is the public landing page, `/dashboard` is the app.
+
+## Landing page
+
+**Prompt:** Build a landing page that feels like a real product, not a template. Use the existing stack, no new libraries. Make the ten features easy to scan and put the demo logins on the page.
+
+**Result:** a long single file with a hero, product preview, feature grid, workflow section, roles, demo card, and FAQ.
+
+**Fix:** the first hero tried to say everything at once. I cut it to one headline, one short paragraph, and two buttons. I also removed a fake "trusted by" logo strip, because there are no real customers and it would be dishonest.
+
+## Final UI pass
+
+**Prompt:** Remove decorative clutter, fake claims, em dashes, and the footer tech-stack line. Make the app pages share one set of components.
+
+**Result:** a smaller design system in `index.css`, a shared `PageHeader`, and cleaner pages. I removed the grid and glow backgrounds, floating cards, fake stats, the display font, and the extra shadows. Every em dash became a hyphen, and the footer no longer lists the stack.
+
+## Verification pass
+
+**Prompt:** Check every README goal against the code, add tests for anything not covered, and remove leftover placeholder names.
+
+**Result:** new tests for units and archiving, contractor-created requests, the full filter set, overpaid rent rows, the whole timeline, and the alert endpoints.
+
+**What went wrong:** the new test showed a contractor getting a 403 when opening a request assigned to them. The detail endpoint loaded the contractor list before the permission check, so the ID comparison failed. I fixed the shared access helper to work with both raw IDs and populated users, and added a check so a duplicate row in one bulk upload cannot charge a unit twice.

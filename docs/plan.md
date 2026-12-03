@@ -1,25 +1,31 @@
 # Plan
 
-## How I broke the work into sessions
+## How I split the work
 
-- **Session 1 — Setup, schema, and auth:** Initialized git, planned the scope in `PRD.md`, set up the Express app, wrote all six Mongoose models, and implemented JWT login + role middleware.
-- **Session 2 — Rent, bulk actions, and alerts:** Built units CRUD, archive/restore, single payment recording, bulk rent classification, CSV export, and month-based rent alerts.
-- **Session 3 — Maintenance workflow, dashboard, and backend tests:** Built the request lifecycle state machine, contractor assignments, MongoDB aggregation search/filter/pagination, dashboard stats, seed script, and integration tests.
-- **Session 4 — Frontend UI:** Built the React + Vite + Tailwind interface for login, dashboard, units, bulk rent, alerts, requests search/filters, and request timeline.
-- **Session 5 — Verification and documentation:** Fixed bugs found during test runs, verified frontend production build, updated all docs, and prepared for deployment.
+- **Session 1 - Setup and planning:** read the brief, wrote the PRD, set up the MERN folders, and initialized git.
+- **Session 2 - Backend core:** Express app, MongoDB models, JWT login, and role middleware.
+- **Session 3 - Rent and units:** unit CRUD, archive/restore, single payments, grace period, and overdue status.
+- **Session 4 - Maintenance:** the request lifecycle rules, contractor assignment, server-side search/filter/sort/pagination, and the append-only timeline.
+- **Session 5 - Bulk actions and dashboard:** bulk rent classification, CSV export, month-aware alerts, and dashboard stats.
+- **Session 6 - Backend tests and seed:** integration tests for RBAC, the state machine, bulk rent, alerts, and the dashboard, plus a realistic seed.
+- **Session 7 - Frontend:** login, app shell, dashboard, units, requests, request detail, bulk rent, and alerts.
+- **Session 8 - Landing page and UI pass:** added the public landing page, rebuilt the login screen, set up the brand colors and shared component styles, and restyled the dashboard and app shell so the product feels consistent.
+- **Session 9 - Docs, verification, and cleanup:** filled the five required docs, added tests for units, filters, the timeline, and the alert endpoints, fixed a contractor detail-access bug and a duplicate-charge bug, added the Render/Vercel deploy configs, removed decorative clutter and em dashes, and checked the build and every doc against the code.
 
 ## Build order and why
 
-I built the **data models and backend API first**, verified all business rules with automated tests against an in-memory MongoDB instance, and then built the React UI on top of working endpoints. Starting with the backend caught edge cases early (like contractor access boundaries and immutable timeline hooks) before writing any UI screens.
+I built the backend first and tested it against an in-memory MongoDB before writing much UI. That caught the tricky rules early: contractor scoping, the "no scheduling without a contractor" rule, and the append-only timeline. Building the UI on top of working endpoints is much faster than debugging both sides at once.
 
 ## Estimate vs actual
 
-- **Backend models, auth, and core endpoints:** Estimated 3.5h, took ~2.5h.
-- **Search aggregation, bulk rent, alerts, and integration tests:** Estimated 3h, took ~2h (running real MongoDB tests caught a seed-reset bug immediately).
-- **Frontend UI across all pages:** Estimated 3.5h, took ~2.5h.
-- **Docs, polish, and deployment prep:** Estimated 2h, took ~1.5h.
+- **Backend models, auth, and endpoints:** planned ~3.5h, took ~2.5h.
+- **Search, bulk rent, alerts, and tests:** planned ~3h, took ~2h. The test runs found a seed reset bug with the timeline hook straight away.
+- **Frontend screens:** planned ~3.5h, took ~2.5h.
+- **Landing page and UI pass:** extra ~1.5h that I did not plan for at the start.
+- **Docs, verification, and submission prep:** planned ~2h, took ~2h.
 
-## What was cut when running short
+## What I cut
 
-- Kept UI styling clean and functional using Tailwind utilities instead of adding extra animation libraries.
-- Left out all optional stretch goals (tenant portal, photo uploads, email notifications) to make sure all 10 core requirements and automated tests were solid.
+- No stretch goals. All ten core goals mattered more than a half-finished extra.
+- No animation library. The landing page uses CSS transitions, which is enough and keeps the bundle small.
+- No E2E browser tests. The backend suite covers the rules; a Playwright pass is the first thing I would add next.

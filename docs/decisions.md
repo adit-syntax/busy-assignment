@@ -1,32 +1,38 @@
 # Decisions
 
-## Decision 1: MongoDB + Mongoose instead of PostgreSQL + Prisma
+## 1. MongoDB with Mongoose instead of Postgres with Prisma
 
-- **Chose:** MongoDB Atlas with Mongoose (MERN stack).
-- **Rejected:** PostgreSQL with Prisma.
-- **Why:** Moving fast in plain JavaScript across both backend and frontend saved setup time and let me model `MaintenanceRequest` and `MaintenanceEvent` cleanly without writing SQL migrations. I kept strict schema validation and unique indexes in Mongoose so data integrity stayed solid.
+- **Chose:** MongoDB (Atlas for the hosted deploy) with Mongoose.
+- **Rejected:** PostgreSQL and Prisma.
+- **Why:** I am faster in plain JavaScript end to end, and the request plus timeline shape fits documents well. I still keep unique indexes and enums in Mongoose, so the data stays strict where it matters.
 
-## Decision 2: Bearer JWT in Authorization header instead of HTTP-only cookies
+## 2. JWT in the Authorization header instead of cookies
 
-- **Chose:** Returning a signed JWT from `/api/auth/login` and sending it via `Authorization: Bearer <token>`.
+- **Chose:** `/api/auth/login` returns a signed JWT, and the client sends `Authorization: Bearer <token>`.
 - **Rejected:** HTTP-only `SameSite` cookies.
-- **Why:** When hosting the React app on Vercel and the Express API on Render, they sit on different domains. Cross-site cookies often fail in strict browser privacy settings without a shared custom domain.
-- **Later reversed:** I initially planned to use HTTP-only cookies in my early auth notes, then switched to Bearer tokens before writing the middleware so Vercel + Render deployment works reliably out of the box.
+- **Why:** In the planned free-tier split, the React app runs on Vercel and the API on Render, so they are on different domains. Cross-site cookies are unreliable in strict browser settings. A bearer token works without a shared custom domain.
+- **Later reversed:** my first notes used HTTP-only cookies. I switched before writing the auth middleware once I thought about the split hosting.
 
-## Decision 3: Dedicated `/api/requests/units-lookup` endpoint for contractors
+## 3. A small unit lookup for contractors
 
-- **Chose:** A separate read endpoint returning only `id`, `unitNumber`, and `address` for active units.
-- **Rejected:** Letting contractors call `GET /api/units` and stripping rent fields on the frontend.
-- **Why:** Goal 3 allows contractors to create maintenance requests (which requires picking a unit), while Goal 1 forbids contractors from seeing rent data. Keeping `/api/units` manager-only and exposing a minimal lookup endpoint guarantees rent and tenant info never reach a contractor's browser.
+- **Chose:** a separate `GET /api/requests/units-lookup` that returns only `id`, `unitNumber`, and `address`.
+- **Rejected:** letting contractors call `GET /api/units` and removing rent on the client.
+- **Why:** contractors need to pick a unit when they create a request, but they must not see rent or tenant money. Keeping `/api/units` manager-only and giving contractors a tiny read endpoint is simpler and safer than trusting the frontend to hide fields.
 
-## Decision 4: Keying rent alert dismissals by `(unitId, month)`
+## 4. Rent alert dismissals keyed by unit and month
 
-- **Chose:** A separate `AlertDismissal` collection with a unique index on `(unitId, month)`.
-- **Rejected:** Storing a `dismissedAlert: true` boolean on the `Unit` document.
-- **Why:** Goal 10 requires that a dismissed alert must return in a later month if the unit's rent is still unmatched after the grace period. Keying by month handles this automatically without needing any monthly reset cron job.
+- **Chose:** an `AlertDismissal` collection with a unique index on `(unitId, month)`.
+- **Rejected:** a single `alertDismissed` boolean on the unit.
+- **Why:** the brief says a dismissed alert must come back if rent is still unpaid in a later month. A per-month key does that without a cron job or a reset routine.
 
-## Decision 5: Blocking removal of the last contractor on a Scheduled request
+## 5. Block removing the last contractor from a scheduled job
 
-- **Chose:** Rejecting `DELETE /api/requests/:id/contractors/:contractorId` with `400` if the request is `SCHEDULED` and only one contractor remains.
-- **Rejected:** Silently leaving a `SCHEDULED` request with zero contractors or auto-moving its status backward.
-- **Why:** Goal 4 requires that a `SCHEDULED` request must always have an assigned contractor. Blocking the removal with a clear message keeps the status invariant consistent and avoids unexpected automatic status changes.
+- **Chose:** return `400` if removing a contractor would leave a `SCHEDULED` request with no contractor.
+- **Rejected:** silently leaving it empty or moving it back automatically.
+- **Why:** the lifecycle says scheduling needs a contractor. If I let the last one be removed, the request is in a state that could never have been reached legally. A clear error is better than a quiet rule break.
+
+## 6. A custom landing page and design tokens instead of a UI kit
+
+- **Chose:** a hand-built landing page and a small set of brand colors plus shared component classes in `index.css`, using only Tailwind and the icons already installed.
+- **Rejected:** heavy component kits and animation libraries.
+- **Why:** the app needs to look like one product, not a stock admin theme. A few tokens and shared classes do that with far less code and no extra dependency. It also keeps the JS bundle small, which matters on a free host.
