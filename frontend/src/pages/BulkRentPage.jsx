@@ -1,6 +1,7 @@
 import { Download, Upload } from 'lucide-react';
 import { useState } from 'react';
 import { apiRequest, downloadRentCsv } from '../api/client.js';
+import { PageHeader } from '../components/PageHeader.jsx';
 import { RentStatusBadge, formatCurrency } from '../components/StatusBadges.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 
@@ -89,89 +90,85 @@ export function BulkRentPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold text-slate-900">Bulk Rent & CSV Export</h1>
-          <p className="text-sm text-slate-500 mt-0.5">
-            Record payments for multiple units in one batch or download the current rent roll.
-          </p>
-        </div>
-
-        <button
-          type="button"
-          onClick={handleExport}
-          disabled={exporting}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium bg-white border border-slate-300 hover:bg-slate-50 text-slate-800"
-        >
-          <Download className="w-4 h-4" />
-          {exporting ? 'Exporting...' : `Export rent roll CSV (${month})`}
-        </button>
-      </div>
+      <PageHeader
+        title="Bulk rent"
+        description="Record a batch of payments or export the rent roll."
+        actions={
+          <button
+            type="button"
+            onClick={handleExport}
+            disabled={exporting}
+            className="btn-secondary"
+          >
+            <Download className="h-4 w-4" />
+            {exporting ? 'Exporting...' : `Export CSV (${month})`}
+          </button>
+        }
+      />
 
       {error && (
-        <div className="p-3 rounded-lg bg-rose-50 border border-rose-200 text-sm text-rose-700">
+        <div className="rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700">
           {error}
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="bg-white border border-slate-200 rounded-xl p-5 space-y-4">
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
+      <form onSubmit={handleSubmit} className="card p-5 space-y-4">
+        <div className="grid grid-cols-1 items-end gap-4 sm:grid-cols-2">
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">
+            <label htmlFor="billing-month" className="label">
               Billing month
             </label>
             <input
+              id="billing-month"
               type="month"
               required
               value={month}
               onChange={(e) => setMonth(e.target.value)}
-              className="w-full sm:w-56 px-3 py-2 rounded-lg border border-slate-300 text-sm tabular-nums"
+              className="input tabular-nums sm:w-56"
             />
           </div>
           <div className="flex sm:justify-end">
-            <label className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer">
-              <Upload className="w-4 h-4" />
-              Load from CSV file
+            <label className="btn-secondary cursor-pointer">
+              <Upload className="h-4 w-4" />
+              Load from CSV
               <input type="file" accept=".csv,.txt" onChange={handleCsvFile} className="hidden" />
             </label>
           </div>
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-slate-700 mb-1">
-            Unit payments (one per line: <code className="text-xs bg-slate-100 px-1 py-0.5 rounded">unitNumber, amount</code>)
+          <label htmlFor="bulk-payments" className="label">
+            Unit payments (one per line:{' '}
+            <code className="rounded bg-cream-100 px-1 py-0.5 text-xs">unitNumber, amount</code>)
           </label>
           <textarea
+            id="bulk-payments"
             rows={6}
             value={rawText}
             onChange={(e) => setRawText(e.target.value)}
-            className="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm font-mono tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-600"
+            className="input font-mono tabular-nums"
             placeholder="A-101, 18000"
           />
         </div>
 
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <button
             type="button"
             onClick={() => setRawText(SAMPLE_BATCH)}
-            className="text-xs font-medium text-indigo-700 hover:underline"
+            className="text-xs font-medium text-brand-700 hover:underline"
           >
-            Reset sample batch (includes matched, underpaid, overpaid, unmatched)
+            Reset sample batch
           </button>
-          <button
-            type="submit"
-            disabled={submitting}
-            className="px-4 py-2 rounded-lg text-sm font-medium bg-indigo-700 hover:bg-indigo-800 text-white disabled:opacity-60"
-          >
+          <button type="submit" disabled={submitting} className="btn-primary">
             {submitting ? 'Processing...' : 'Record bulk payments'}
           </button>
         </div>
       </form>
 
       {report && (
-        <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
-          <div className="px-5 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-base font-semibold text-slate-900">
+        <div className="card overflow-hidden">
+          <div className="card-header">
+            <h2 className="text-base font-semibold text-ink">
               Bulk import report ({report.month})
             </h2>
             <div className="flex flex-wrap gap-2 text-xs font-medium tabular-nums">
@@ -184,35 +181,35 @@ export function BulkRentPage() {
               <span className="px-2.5 py-1 rounded-full bg-violet-50 text-violet-800 border border-violet-200">
                 Overpaid: {report.summary.overpaid}
               </span>
-              <span className="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
+              <span className="rounded-full border border-brand-900/10 bg-cream-100 px-2.5 py-1 text-ink/70">
                 Unmatched: {report.summary.unmatched}
               </span>
             </div>
           </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse text-sm">
+            <table className="w-full border-collapse text-left text-sm">
               <thead>
-                <tr className="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600">
-                  <th className="py-2.5 px-4">Unit Identifier</th>
-                  <th className="py-2.5 px-4">Tenant</th>
-                  <th className="py-2.5 px-4 text-right">Monthly Rent</th>
-                  <th className="py-2.5 px-4 text-right">Amount Received</th>
-                  <th className="py-2.5 px-4">Classification</th>
+                <tr className="table-head border-b border-brand-900/10">
+                  <th className="px-4 py-2.5">Unit</th>
+                  <th className="px-4 py-2.5">Tenant</th>
+                  <th className="px-4 py-2.5 text-right">Monthly rent</th>
+                  <th className="px-4 py-2.5 text-right">Received</th>
+                  <th className="px-4 py-2.5">Classification</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-brand-900/5">
                 {report.rows.map((row, idx) => (
                   <tr key={`${row.unitIdentifier}-${idx}`}>
-                    <td className="py-2.5 px-4 font-medium text-slate-900">{row.unitIdentifier}</td>
-                    <td className="py-2.5 px-4 text-slate-600">{row.tenantName || '—'}</td>
-                    <td className="py-2.5 px-4 text-right tabular-nums text-slate-700">
-                      {row.monthlyRent ? formatCurrency(row.monthlyRent) : '—'}
+                    <td className="px-4 py-2.5 font-medium text-ink">{row.unitIdentifier}</td>
+                    <td className="px-4 py-2.5 text-ink/60">{row.tenantName || '-'}</td>
+                    <td className="px-4 py-2.5 text-right tabular-nums text-ink/70">
+                      {row.monthlyRent ? formatCurrency(row.monthlyRent) : '-'}
                     </td>
-                    <td className="py-2.5 px-4 text-right font-semibold tabular-nums text-slate-900">
+                    <td className="px-4 py-2.5 text-right font-semibold tabular-nums text-ink">
                       {formatCurrency(row.amountReceived)}
                     </td>
-                    <td className="py-2.5 px-4">
+                    <td className="px-4 py-2.5">
                       <RentStatusBadge status={row.classification} />
                     </td>
                   </tr>
