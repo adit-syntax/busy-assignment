@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="vasati-bg" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1b4f3b" />
+      <stop offset="100%" stop-color="#123428" />
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#vasati-bg)" />
+  <rect x="2.5" y="2.5" width="59" height="59" rx="13.5" stroke="#2f7d5c" stroke-opacity="0.45" stroke-width="1.5" />
+  <!-- Architectural gable roof -->
+  <path
+    d="M15 29.5L32 15l17 14.5"
+    stroke="#fbf9f3"
+    stroke-width="4.2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <!-- Interlocking V + structural walls -->
+  <path
+    d="M21.5 29.5L32 48.5L42.5 29.5"
+    stroke="#fbf9f3"
+    stroke-width="4.2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <!-- Sage keystone / ledger window -->
+  <rect x="29" y="25" width="6" height="6" rx="1.5" fill="#80ba9c" />
+</svg>

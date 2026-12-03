@@ -1,25 +1,25 @@
 export function LogoMark({ className = '' }) {
   return (
     <span
-      className={`inline-flex items-center justify-center rounded-xl bg-brand-700 text-cream-50 ${className}`}
+      className={`inline-flex items-center justify-center rounded-xl bg-gradient-to-br from-brand-700 to-brand-900 text-cream-50 ring-1 ring-brand-500/30 shadow-sm ${className}`}
       aria-hidden="true"
     >
-      <svg viewBox="0 0 32 32" className="h-[62%] w-[62%]" fill="none">
+      <svg viewBox="0 0 32 32" className="h-[68%] w-[68%]" fill="none">
         <path
-          d="M7 17.5 16 9l9 8.5"
+          d="M6.5 14.5 16 6.5l9.5 8"
           stroke="currentColor"
-          strokeWidth="2.2"
+          strokeWidth="2.3"
           strokeLinecap="round"
           strokeLinejoin="round"
         />
         <path
-          d="M10.5 16v7.5h11V16"
+          d="M10.25 14.5 16 25l5.75-10.5"
           stroke="currentColor"
-          strokeWidth="2.2"
+          strokeWidth="2.3"
           strokeLinecap="round"
           strokeLinejoin="round"
         />
-        <path d="M16 23.5v-4" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+        <rect x="14.25" y="11.75" width="3.5" height="3.5" rx="0.9" fill="#80ba9c" />
       </svg>
     </span>
   );
