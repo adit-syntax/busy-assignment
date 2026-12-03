@@ -16,7 +16,7 @@ I used MongoDB with Mongoose, organized into six collections.
    - `_id`: ObjectId
    - `unitNumber`: String (unique)
    - `address`: String
-   - `monthlyRent`: Number (`> 0`)
+   - `monthlyRent`: Number (`>= 1`)
    - `tenantName`: String
    - `isArchived`: Boolean (indexed, default `false`)
    - `archivedAt`: Date | null
@@ -86,4 +86,4 @@ I used MongoDB with Mongoose, organized into six collections.
 ## What would break first at 100x data
 
 1. **Regex text search on `MaintenanceRequest.description`:** Case-insensitive `$regex` scans every matching document. At 100x requests, this would slow down and need a MongoDB text index or Atlas Search.
-2. **Rent alerts and dashboard overdue check:** Currently loads all active units and aggregates current-month payments in memory on each call. At 100x units, we would want cached monthly unit balances or a dedicated summary collection updated on each payment write, plus a small TTL cache on `/api/alerts/count`.
+2. **Rent alerts and dashboard overdue check:** Each call loads every active unit, runs a current-month payment aggregation, and compares the totals in application memory. At 100x units, we would want cached monthly unit balances or a dedicated summary collection updated on each payment write, plus a small TTL cache on `/api/alerts/count`.
