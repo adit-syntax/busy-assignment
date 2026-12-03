@@ -81,9 +81,10 @@ function serializeRequest(doc) {
 
 function assertContractorAccess(requestDoc, user) {
   if (user.role === ROLES.MANAGER) return;
-  const isAssigned = (requestDoc.assignedContractorIds || []).some(
-    (id) => id.toString() === user._id.toString()
-  );
+  const isAssigned = (requestDoc.assignedContractorIds || []).some((entry) => {
+    const id = entry && entry._id ? entry._id : entry;
+    return id && id.toString() === user._id.toString();
+  });
   if (!isAssigned) {
     throw new AppError('You can only access maintenance requests assigned to you.', 403);
   }
