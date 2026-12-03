@@ -46,7 +46,7 @@ The browser never decides access. Express verifies the JWT, checks the role, and
 | Database | MongoDB (Atlas for hosted deploy; in-memory MongoDB for the local demo) |
 | Tests | Node's built-in test runner, Supertest, `mongodb-memory-server` |
 | Planned hosting | Render for the API and static frontend, or Vercel for the frontend; MongoDB Atlas for the database |
-| Live deployment | Frontend on [Vercel](https://frontend-beta-six-ovp0s1p021.vercel.app), API on [Render](https://vasati-api.onrender.com/api/health), database on MongoDB Atlas |
+| Live deployment | Frontend on [Vercel](https://vasatibusy.vercel.app), API on [Render](https://vasati-api.onrender.com/api/health), database on MongoDB Atlas |
 
 ## Quick start
 
@@ -201,7 +201,7 @@ Never commit `.env` files. The repo's `.gitignore` excludes them.
 
 Live deployment:
 
-- **Live application (Vercel):** https://frontend-beta-six-ovp0s1p021.vercel.app
+- **Live application (Vercel):** https://vasatibusy.vercel.app
 - **Live API (Render):** https://vasati-api.onrender.com ([Health check](https://vasati-api.onrender.com/api/health))
 - **GitHub repository:** https://github.com/adit-syntax/busy-assignment
 - **Database:** MongoDB Atlas

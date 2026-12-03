@@ -3,7 +3,7 @@
 ## Links
 
 - **GitHub repository:** https://github.com/adit-syntax/busy-assignment
-- **Live application (Vercel):** https://frontend-beta-six-ovp0s1p021.vercel.app
+- **Live application (Vercel):** https://vasatibusy.vercel.app
 - **Live API (Render):** https://vasati-api.onrender.com ([Health check](https://vasati-api.onrender.com/api/health))
 
 ## Deployment status
