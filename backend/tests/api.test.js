@@ -301,3 +301,333 @@ describe('Goal 8 & Seed Data: Dashboard and Demo Seed Integrity', () => {
     assert.ok(dash.body.byContractor.length >= 3);
   });
 });
+
+describe('Goal 1: server-side access control', () => {
+  it('rejects unauthenticated access to every protected area', async () => {
+    const paths = [
+      '/api/units',
+      '/api/requests',
+      '/api/rent/export',
+      '/api/alerts',
+      '/api/alerts/count',
+      '/api/dashboard',
+    ];
+    for (const path of paths) {
+      const res = await request(app).get(path);
+      assert.equal(res.status, 401, `${path} should require login`);
+    }
+  });
+
+  it('blocks unit writes, CSV export, and the contractor directory', async () => {
+    const authA = `Bearer ${contractorAToken}`;
+
+    const createUnit = await request(app)
+      .post('/api/units')
+      .set('Authorization', authA)
+      .send({ unitNumber: '999', address: 'Nowhere', monthlyRent: 1, tenantName: 'Nobody' });
+    assert.equal(createUnit.status, 403);
+
+    const patchUnit = await request(app)
+      .patch(`/api/units/${unit1._id}`)
+      .set('Authorization', authA)
+      .send({ tenantName: 'Hacked' });
+    assert.equal(patchUnit.status, 403);
+
+    const csv = await request(app).get('/api/rent/export').set('Authorization', authA);
+    assert.equal(csv.status, 403);
+
+    const directory = await request(app).get('/api/auth/contractors').set('Authorization', authA);
+    assert.equal(directory.status, 403);
+  });
+});
+
+describe('Goal 2: units, archive/restore, and preserved history', () => {
+  it('creates, edits, archives, restores, and keeps payments and requests', async () => {
+    const createRes = await request(app)
+      .post('/api/units')
+      .set('Authorization', `Bearer ${managerToken}`)
+      .send({ unitNumber: '103', address: '22 Park Ave', monthlyRent: 25000, tenantName: 'Cara' });
+    assert.equal(createRes.status, 201);
+    const id = createRes.body.unit.id;
+
+    const editRes = await request(app)
+      .patch(`/api/units/${id}`)
+      .set('Authorization', `Bearer ${managerToken}`)
+      .send({ monthlyRent: 26000, tenantName: 'Cara D' });
+    assert.equal(editRes.status, 200);
+    assert.equal(editRes.body.unit.monthlyRent, 26000);
+
+    const payRes = await request(app)
+      .post(`/api/units/${id}/payments`)
+      .set('Authorization', `Bearer ${managerToken}`)
+      .send({ amount: 26000, month: '2026-12' });
+    assert.equal(payRes.status, 201);
+
+    const reqRes = await request(app)
+      .post('/api/requests')
+      .set('Authorization', `Bearer ${managerToken}`)
+      .send({ unitId: id, description: 'Hall light flickering', priority: 'LOW' });
+    assert.equal(reqRes.status, 201);
+
+    const archiveRes = await request(app)
+      .patch(`/api/units/${id}/archive`)
+      .set('Authorization', `Bearer ${managerToken}`);
+    assert.equal(archiveRes.status, 200);
+
+    const active = await request(app).get('/api/units').set('Authorization', `Bearer ${managerToken}`);
+    assert.ok(!active.body.units.some((u) => u.id === id));
+
+    const archived = await request(app)
+      .get('/api/units?archived=true')
+      .set('Authorization', `Bearer ${managerToken}`);
+    assert.ok(archived.body.units.some((u) => u.id === id));
+
+    const detail = await request(app)
+      .get(`/api/units/${id}`)
+      .set('Authorization', `Bearer ${managerToken}`);
+    assert.equal(detail.body.payments.length, 1);
+    assert.equal(detail.body.requests.length, 1);
+
+    const restoreRes = await request(app)
+      .patch(`/api/units/${id}/restore`)
+      .set('Authorization', `Bearer ${managerToken}`);
+    assert.equal(restoreRes.status, 200);
+
+    const activeAgain = await request(app).get('/api/units').set('Authorization', `Bearer ${managerToken}`);
+    assert.ok(activeAgain.body.units.some((u) => u.id === id));
+  });
+});
+
+describe('Goal 3: contractor can create a request', () => {
+  it('creates in Reported and becomes visible once assigned', async () => {
+    const createRes = await request(app)
+      .post('/api/requests')
+      .set('Authorization', `Bearer ${contractorAToken}`)
+      .send({ unitId: unit1._id.toString(), description: 'Water heater making noise', priority: 'MEDIUM' });
+    assert.equal(createRes.status, 201);
+    assert.equal(createRes.body.request.status, REQUEST_STATUSES.REPORTED);
+    const id = createRes.body.request.id;
+
+    const beforeAssign = await request(app)
+      .get(`/api/requests/${id}`)
+      .set('Authorization', `Bearer ${contractorAToken}`);
+    assert.equal(beforeAssign.status, 403);
+
+    const assignRes = await request(app)
+      .post(`/api/requests/${id}/contractors`)
+      .set('Authorization', `Bearer ${managerToken}`)
+      .send({ contractorId: contractorA._id.toString() });
+    assert.equal(assignRes.status, 200);
+
+    const afterAssign = await request(app)
+      .get(`/api/requests/${id}`)
+      .set('Authorization', `Bearer ${contractorAToken}`);
+    assert.equal(afterAssign.status, 200);
+  });
+});
+
+describe('Goal 5: contractor sees all assigned requests across units', () => {
+  it('lists requests from more than one unit for the same contractor', async () => {
+    const aRes = await request(app)
+      .post('/api/requests')
+      .set('Authorization', `Bearer ${managerToken}`)
+      .send({ unitId: unit1._id.toString(), description: 'Sink leak', priority: 'LOW' });
+    const bRes = await request(app)
+      .post('/api/requests')
+      .set('Authorization', `Bearer ${managerToken}`)
+      .send({ unitId: unit2._id.toString(), description: 'Door squeak', priority: 'LOW' });
+
+    for (const reqId of [aRes.body.request.id, bRes.body.request.id]) {
+      await request(app)
+        .post(`/api/requests/${reqId}/contractors`)
+        .set('Authorization', `Bearer ${managerToken}`)
+        .send({ contractorId: contractorA._id.toString() });
+    }
+
+    const list = await request(app)
+      .get('/api/requests')
+      .set('Authorization', `Bearer ${contractorAToken}`);
+    assert.equal(list.body.totalMatches, 2);
+    const unitNumbers = list.body.items.map((item) => item.unit.unitNumber).sort();
+    assert.deepEqual(unitNumbers, ['101', '102']);
+  });
+});
+
+describe('Goal 6: every filter runs on the server', () => {
+  it('filters by unit, status, priority, and contractor', async () => {
+    const makeRequest = (unitId, description, priority) =>
+      request(app)
+        .post('/api/requests')
+        .set('Authorization', `Bearer ${managerToken}`)
+        .send({ unitId, description, priority });
+
+    const r1 = await makeRequest(unit1._id.toString(), 'Tap dripping', 'HIGH');
+    const r2 = await makeRequest(unit2._id.toString(), 'Lamp flickering', 'URGENT');
+    const r3 = await makeRequest(unit1._id.toString(), 'Gate rusted', 'LOW');
+
+    const byUnit = await request(app)
+      .get(`/api/requests?unitId=${unit1._id}`)
+      .set('Authorization', `Bearer ${managerToken}`);
+    assert.equal(byUnit.body.totalMatches, 2);
+
+    const byPriority = await request(app)
+      .get('/api/requests?priority=HIGH')
+      .set('Authorization', `Bearer ${managerToken}`);
+    assert.equal(byPriority.body.totalMatches, 1);
+    assert.equal(byPriority.body.items[0].id, r1.body.request.id);
+
+    const byStatus = await request(app)
+      .get('/api/requests?status=REPORTED')
+      .set('Authorization', `Bearer ${managerToken}`);
+    assert.equal(byStatus.body.totalMatches, 3);
+
+    await request(app)
+      .post(`/api/requests/${r2.body.request.id}/contractors`)
+      .set('Authorization', `Bearer ${managerToken}`)
+      .send({ contractorId: contractorA._id.toString() });
+
+    const byContractor = await request(app)
+      .get(`/api/requests?contractorId=${contractorA._id}`)
+      .set('Authorization', `Bearer ${managerToken}`);
+    assert.equal(byContractor.body.totalMatches, 1);
+    assert.equal(byContractor.body.items[0].id, r2.body.request.id);
+
+    const triage = await request(app)
+      .post(`/api/requests/${r3.body.request.id}/transition`)
+      .set('Authorization', `Bearer ${managerToken}`)
+      .send({ status: REQUEST_STATUSES.TRIAGED });
+    assert.equal(triage.status, 200);
+
+    const byStatus2 = await request(app)
+      .get('/api/requests?status=TRIAGED')
+      .set('Authorization', `Bearer ${managerToken}`);
+    assert.equal(byStatus2.body.totalMatches, 1);
+  });
+});
+
+describe('Goal 7: every bulk classification is returned', () => {
+  it('marks matched, overpaid, and unmatched rows in one batch', async () => {
+    const res = await request(app)
+      .post('/api/rent/bulk')
+      .set('Authorization', `Bearer ${managerToken}`)
+      .send({
+        month: '2026-12',
+        entries: [
+          { unitIdentifier: '101', amount: 16000 },
+          { unitIdentifier: '102', amount: 20000 },
+          { unitIdentifier: 'does-not-exist', amount: 5000 },
+        ],
+      });
+
+    assert.equal(res.status, 201);
+    assert.deepEqual(res.body.summary, {
+      total: 3,
+      matched: 1,
+      underpaid: 0,
+      overpaid: 1,
+      unmatched: 1,
+    });
+    assert.deepEqual(
+      res.body.rows.map((row) => row.classification),
+      ['overpaid', 'matched', 'unmatched']
+    );
+  });
+});
+
+describe('Goal 7: duplicates and partial batches are safe', () => {
+  it('rejects duplicate identifiers from one upload without charging twice', async () => {
+    const res = await request(app)
+      .post('/api/rent/bulk')
+      .set('Authorization', `Bearer ${managerToken}`)
+      .send({
+        month: '2026-12',
+        entries: [
+          { unitIdentifier: '101', amount: 15000 },
+          { unitIdentifier: ' 101 ', amount: 15000 },
+        ],
+      });
+
+    assert.equal(res.status, 400);
+    assert.match(res.body.error, /duplicate/i);
+
+    const detail = await request(app)
+      .get(`/api/units/${unit1._id}`)
+      .set('Authorization', `Bearer ${managerToken}`);
+    assert.equal(detail.body.payments.length, 0);
+  });
+
+  it('writes nothing when any row fails validation', async () => {
+    const res = await request(app)
+      .post('/api/rent/bulk')
+      .set('Authorization', `Bearer ${managerToken}`)
+      .send({
+        month: '2026-12',
+        entries: [
+          { unitIdentifier: '101', amount: 15000 },
+          { unitIdentifier: '102', amount: 0 },
+        ],
+      });
+
+    assert.equal(res.status, 400);
+
+    const detail = await request(app)
+      .get(`/api/units/${unit1._id}`)
+      .set('Authorization', `Bearer ${managerToken}`);
+    assert.equal(detail.body.payments.length, 0);
+  });
+
+});
+
+describe('Goal 9: the timeline records the full life of a request', () => {
+  it('includes creation, assignment, status change, and notes', async () => {
+    const createRes = await request(app)
+      .post('/api/requests')
+      .set('Authorization', `Bearer ${managerToken}`)
+      .send({ unitId: unit1._id.toString(), description: 'Broken window', priority: 'HIGH' });
+    const id = createRes.body.request.id;
+
+    await request(app)
+      .post(`/api/requests/${id}/contractors`)
+      .set('Authorization', `Bearer ${managerToken}`)
+      .send({ contractorId: contractorA._id.toString() });
+    await request(app)
+      .post(`/api/requests/${id}/transition`)
+      .set('Authorization', `Bearer ${managerToken}`)
+      .send({ status: REQUEST_STATUSES.TRIAGED });
+    const noteRes = await request(app)
+      .post(`/api/requests/${id}/notes`)
+      .set('Authorization', `Bearer ${managerToken}`)
+      .send({ note: 'Tenant will be home after 5pm.' });
+    assert.equal(noteRes.status, 201);
+
+    const detail = await request(app)
+      .get(`/api/requests/${id}`)
+      .set('Authorization', `Bearer ${managerToken}`);
+    const types = detail.body.timeline.map((event) => event.eventType);
+    assert.ok(types.includes('CREATED'));
+    assert.ok(types.includes('CONTRACTOR_ASSIGNED'));
+    assert.ok(types.includes('STATUS_CHANGED'));
+    assert.ok(types.includes('NOTE_ADDED'));
+
+    const noteEvent = detail.body.timeline.find((event) => event.eventType === 'NOTE_ADDED');
+    assert.equal(noteEvent.note, 'Tenant will be home after 5pm.');
+  });
+});
+
+describe('Goal 10: alert endpoints agree with the alert calculator', () => {
+  it('returns the same active alerts from the list and the count', async () => {
+    const expected = await computeActiveRentAlerts();
+
+    const list = await request(app)
+      .get('/api/alerts')
+      .set('Authorization', `Bearer ${managerToken}`);
+    assert.equal(list.status, 200);
+    assert.equal(list.body.count, expected.alerts.length);
+
+    const count = await request(app)
+      .get('/api/alerts/count')
+      .set('Authorization', `Bearer ${managerToken}`);
+    assert.equal(count.status, 200);
+    assert.equal(count.body.count, expected.alerts.length);
+  });
+});
