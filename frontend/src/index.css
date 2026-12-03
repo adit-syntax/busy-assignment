@@ -4,26 +4,123 @@
 
 @layer base {
   html {
-    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    font-family: 'Manrope', system-ui, -apple-system, sans-serif;
+    scroll-behavior: smooth;
   }
 
-  /* Custom thin scrollbars aligned with slate palette */
+  body {
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: 'Bricolage Grotesque', 'Manrope', system-ui, sans-serif;
+  }
+
+  :focus-visible {
+    outline: 2px solid #2f7d5c;
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: #b0d6c1;
+    color: #123428;
+  }
+
   ::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
+    width: 10px;
+    height: 10px;
   }
   ::-webkit-scrollbar-track {
-    background: #f1f5f9;
+    background: #f6f1e6;
   }
   ::-webkit-scrollbar-thumb {
-    background: #cbd5e1;
+    background: #c4cdc7;
     border-radius: 9999px;
+    border: 2px solid #f6f1e6;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: #94a3b8;
+    background: #9aa8a0;
   }
 }
 
-.tabular-nums {
-  font-variant-numeric: tabular-nums;
+@layer components {
+  .card {
+    @apply rounded-xl border border-brand-900/10 bg-white shadow-sm;
+  }
+
+  .card-header {
+    @apply flex flex-wrap items-center justify-between gap-3 border-b border-brand-900/10 px-5 py-4;
+  }
+
+  .page-title {
+    @apply font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl;
+  }
+
+  .page-subtitle {
+    @apply mt-1 text-sm text-ink/60;
+  }
+
+  .label {
+    @apply mb-1 block text-xs font-medium text-ink/70;
+  }
+
+  .input {
+    @apply w-full rounded-lg border border-brand-900/15 bg-white px-3 py-2 text-sm text-ink shadow-sm outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30;
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-lg bg-brand-700 px-3.5 py-2 text-sm font-semibold text-cream-50 transition-colors hover:bg-brand-800 disabled:opacity-60;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-lg border border-brand-900/15 bg-white px-3.5 py-2 text-sm font-semibold text-ink/75 transition-colors hover:border-brand-300 hover:bg-brand-50 disabled:opacity-60;
+  }
+
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium text-ink/60 transition-colors hover:bg-brand-900/5 hover:text-ink;
+  }
+
+  .table-head {
+    @apply bg-cream-100/60 text-[11px] font-semibold uppercase tracking-[0.08em] text-ink/60;
+  }
+}
+
+@layer utilities {
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .text-pretty {
+    text-wrap: pretty;
+  }
+
+  .ledger-lines {
+    background-image: repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent 31px,
+      rgba(18, 52, 40, 0.055) 31px,
+      rgba(18, 52, 40, 0.055) 32px
+    );
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
