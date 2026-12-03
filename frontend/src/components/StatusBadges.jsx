@@ -1,5 +1,5 @@
 const REQUEST_STATUS_STYLES = {
-  REPORTED: 'bg-slate-100 text-slate-700 border-slate-200',
+  REPORTED: 'bg-cream-100 text-ink/70 border-brand-900/10',
   TRIAGED: 'bg-amber-50 text-amber-800 border-amber-200',
   SCHEDULED: 'bg-blue-50 text-blue-800 border-blue-200',
   RESOLVED: 'bg-emerald-50 text-emerald-800 border-emerald-200',
@@ -13,7 +13,7 @@ const REQUEST_STATUS_LABELS = {
 };
 
 const PRIORITY_STYLES = {
-  LOW: 'bg-slate-100 text-slate-600 border-slate-200',
+  LOW: 'bg-cream-100 text-ink/60 border-brand-900/10',
   MEDIUM: 'bg-sky-50 text-sky-700 border-sky-200',
   HIGH: 'bg-orange-50 text-orange-700 border-orange-200',
   URGENT: 'bg-rose-50 text-rose-700 border-rose-200',
@@ -29,14 +29,14 @@ const RENT_STATUS_STYLES = {
   underpaid: 'bg-amber-50 text-amber-800 border-amber-200',
   Overdue: 'bg-rose-50 text-rose-700 border-rose-200',
   'Overdue (Partial)': 'bg-rose-50 text-rose-700 border-rose-200',
-  unmatched: 'bg-slate-100 text-slate-700 border-slate-200',
+  unmatched: 'bg-cream-100 text-ink/70 border-brand-900/10',
 };
 
 export function RequestStatusBadge({ status }) {
   return (
     <span
       className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${
-        REQUEST_STATUS_STYLES[status] || 'bg-slate-100 text-slate-700 border-slate-200'
+        REQUEST_STATUS_STYLES[status] || 'bg-cream-100 text-ink/70 border-brand-900/10'
       }`}
     >
       {REQUEST_STATUS_LABELS[status] || status}
@@ -48,7 +48,7 @@ export function PriorityBadge({ priority }) {
   return (
     <span
       className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border ${
-        PRIORITY_STYLES[priority] || 'bg-slate-100 text-slate-700 border-slate-200'
+        PRIORITY_STYLES[priority] || 'bg-cream-100 text-ink/70 border-brand-900/10'
       }`}
     >
       {priority}
@@ -60,7 +60,7 @@ export function RentStatusBadge({ status }) {
   return (
     <span
       className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border capitalize ${
-        RENT_STATUS_STYLES[status] || 'bg-slate-100 text-slate-700 border-slate-200'
+        RENT_STATUS_STYLES[status] || 'bg-cream-100 text-ink/70 border-brand-900/10'
       }`}
     >
       {status}
@@ -77,7 +77,7 @@ export function formatCurrency(amount) {
 }
 
 export function formatDate(value) {
-  if (!value) return '—';
+  if (!value) return '-';
   return new Date(value).toLocaleDateString('en-IN', {
     day: '2-digit',
     month: 'short',
@@ -86,7 +86,7 @@ export function formatDate(value) {
 }
 
 export function formatDateTime(value) {
-  if (!value) return '—';
+  if (!value) return '-';
   return new Date(value).toLocaleString('en-IN', {
     day: '2-digit',
     month: 'short',
