@@ -4,6 +4,7 @@ import { AuthProvider, useAuth } from './context/AuthContext.jsx';
 import { AlertsPage } from './pages/AlertsPage.jsx';
 import { BulkRentPage } from './pages/BulkRentPage.jsx';
 import { DashboardPage } from './pages/DashboardPage.jsx';
+import { LandingPage } from './pages/LandingPage.jsx';
 import { LoginPage } from './pages/LoginPage.jsx';
 import { RequestDetailPage } from './pages/RequestDetailPage.jsx';
 import { RequestsPage } from './pages/RequestsPage.jsx';
@@ -14,7 +15,7 @@ function RequireAuth({ children, managerOnly = false }) {
   const { user, loading } = useAuth();
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50 text-sm text-slate-500">
+      <div className="flex min-h-screen items-center justify-center bg-cream-50 text-sm text-ink/50">
         Loading session...
       </div>
     );
@@ -33,18 +34,19 @@ export default function App() {
     <AuthProvider>
       <BrowserRouter>
         <Routes>
+          <Route path="/" element={<LandingPage />} />
           <Route path="/login" element={<LoginPage />} />
+
           <Route
-            path="/"
             element={
               <RequireAuth>
                 <Layout />
               </RequireAuth>
             }
           >
-            <Route index element={<DashboardPage />} />
+            <Route path="/dashboard" element={<DashboardPage />} />
             <Route
-              path="units"
+              path="/units"
               element={
                 <RequireAuth managerOnly>
                   <UnitsPage />
@@ -52,17 +54,17 @@ export default function App() {
               }
             />
             <Route
-              path="units/:id"
+              path="/units/:id"
               element={
                 <RequireAuth managerOnly>
                   <UnitDetailPage />
                 </RequireAuth>
               }
             />
-            <Route path="requests" element={<RequestsPage />} />
-            <Route path="requests/:id" element={<RequestDetailPage />} />
+            <Route path="/requests" element={<RequestsPage />} />
+            <Route path="/requests/:id" element={<RequestDetailPage />} />
             <Route
-              path="rent-bulk"
+              path="/rent-bulk"
               element={
                 <RequireAuth managerOnly>
                   <BulkRentPage />
@@ -70,7 +72,7 @@ export default function App() {
               }
             />
             <Route
-              path="alerts"
+              path="/alerts"
               element={
                 <RequireAuth managerOnly>
                   <AlertsPage />
@@ -78,6 +80,7 @@ export default function App() {
               }
             />
           </Route>
+
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </BrowserRouter>
