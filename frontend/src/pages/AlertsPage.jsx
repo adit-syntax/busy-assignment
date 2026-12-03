@@ -2,6 +2,7 @@ import { CheckCircle2 } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { apiRequest } from '../api/client.js';
+import { PageHeader } from '../components/PageHeader.jsx';
 import { formatCurrency } from '../components/StatusBadges.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 
@@ -48,64 +49,62 @@ export function AlertsPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold text-slate-900">Rent Alerts</h1>
-        <p className="text-sm text-slate-500 mt-0.5">
-          Active units with unpaid or underpaid rent after the grace period for{' '}
-          <span className="font-medium text-slate-700">{data.month || 'current month'}</span>.
-          Dismissed alerts stay hidden for this month and return next month if rent remains unmatched.
-        </p>
-      </div>
+      <PageHeader
+        title="Rent alerts"
+        description={`Unpaid or underpaid rent after the grace period for ${
+          data.month || 'the current month'
+        }. Dismissed alerts return next month if rent is still unpaid.`}
+      />
 
       {error && (
-        <div className="p-3 rounded-lg bg-rose-50 border border-rose-200 text-sm text-rose-700">
+        <div className="rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700">
           {error}
         </div>
       )}
 
-      <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
+      <div className="card overflow-hidden">
         {loading ? (
-          <div className="p-8 text-sm text-slate-500">Checking overdue rent alerts...</div>
+          <div className="p-8 text-sm text-ink/50">Checking rent alerts...</div>
         ) : data.alerts.length === 0 ? (
           <div className="p-10 text-center">
-            <CheckCircle2 className="w-8 h-8 text-emerald-600 mx-auto mb-2" />
-            <div className="text-sm font-medium text-slate-900">No active rent alerts</div>
-            <p className="text-xs text-slate-500 mt-1">
+            <CheckCircle2 className="mx-auto mb-2 h-8 w-8 text-emerald-600" />
+            <div className="text-sm font-medium text-ink">No active rent alerts</div>
+            <p className="mt-1 text-xs text-ink/50">
               All active units are matched or dismissed for {data.month}.
             </p>
           </div>
         ) : (
-          <div className="divide-y divide-slate-100">
+          <div className="divide-y divide-brand-900/5">
             {data.alerts.map((alert) => (
               <div
                 key={alert.unitId}
-                className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4"
+                className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5"
               >
                 <div>
-                  <div className="flex items-center gap-2.5">
+                  <div className="flex flex-wrap items-center gap-2.5">
                     <Link
                       to={`/units/${alert.unitId}`}
-                      className="text-base font-semibold text-indigo-700 hover:underline"
+                      className="text-base font-semibold text-brand-700 hover:underline"
                     >
                       Unit {alert.unitNumber}
                     </Link>
-                    <span className="text-xs px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 font-medium tabular-nums">
+                    <span className="rounded-full border border-rose-200 bg-rose-50 px-2 py-0.5 text-xs font-medium text-rose-700 tabular-nums">
                       Shortfall {formatCurrency(alert.shortfall)}
                     </span>
                   </div>
-                  <div className="text-sm text-slate-600 mt-1">
+                  <div className="mt-1 text-sm text-ink/60">
                     {alert.tenantName} · {alert.address}
                   </div>
-                  <div className="text-xs text-slate-500 mt-1 tabular-nums">
+                  <div className="mt-1 text-xs text-ink/50 tabular-nums">
                     Monthly rent: {formatCurrency(alert.monthlyRent)} · Paid so far:{' '}
                     {formatCurrency(alert.paidAmount)}
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2 shrink-0">
+                <div className="flex shrink-0 items-center gap-2">
                   <Link
                     to={`/units/${alert.unitId}`}
-                    className="px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-300 text-slate-700 hover:bg-slate-50"
+                    className="inline-flex items-center rounded-lg border border-brand-900/15 bg-white px-3 py-1.5 text-xs font-medium text-ink/70 hover:bg-brand-50"
                   >
                     Record payment
                   </Link>
@@ -113,7 +112,7 @@ export function AlertsPage() {
                     type="button"
                     disabled={dismissingId === alert.unitId}
                     onClick={() => handleDismiss(alert.unitId)}
-                    className="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-900 hover:bg-slate-800 text-white disabled:opacity-60"
+                    className="inline-flex items-center rounded-lg bg-brand-700 px-3 py-1.5 text-xs font-medium text-cream-50 hover:bg-brand-800 disabled:opacity-60"
                   >
                     {dismissingId === alert.unitId ? 'Dismissing...' : 'Dismiss for month'}
                   </button>
