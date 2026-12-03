@@ -35,7 +35,7 @@ export async function runSeed() {
 
   const [manager, ravi, meera, arjun] = await User.create([
     {
-      name: 'Priya Sharma',
+      name: 'John Doe',
       email: 'manager@vasati.demo',
       passwordHash: managerHash,
       role: ROLES.MANAGER,
