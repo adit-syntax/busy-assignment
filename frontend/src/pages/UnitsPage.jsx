@@ -2,6 +2,7 @@ import { Archive, Plus, RotateCcw } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { apiRequest } from '../api/client.js';
+import { PageHeader } from '../components/PageHeader.jsx';
 import { RentStatusBadge, formatCurrency } from '../components/StatusBadges.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 
@@ -79,34 +80,33 @@ export function UnitsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold text-slate-900">Units & Rent</h1>
-          <p className="text-sm text-slate-500 mt-0.5">
-            {showArchived ? 'Archived units (history preserved)' : `Active portfolio for ${month}`}
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setShowArchived((v) => !v)}
-            className="px-3.5 py-2 rounded-lg text-sm font-medium bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 transition-colors"
-          >
-            {showArchived ? 'Show active units' : 'View archived'}
-          </button>
-          {!showArchived && (
+      <PageHeader
+        title="Units"
+        description={
+          showArchived ? 'Archived units with preserved history.' : `Active units for ${month}.`
+        }
+        actions={
+          <>
             <button
               type="button"
-              onClick={() => setShowForm((v) => !v)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-medium bg-indigo-700 hover:bg-indigo-800 text-white transition-colors"
+              onClick={() => setShowArchived((v) => !v)}
+              className="btn-secondary"
             >
-              <Plus className="w-4 h-4" />
-              {showForm ? 'Close form' : 'Add unit'}
+              {showArchived ? 'Show active' : 'View archived'}
             </button>
-          )}
-        </div>
-      </div>
+            {!showArchived && (
+              <button
+                type="button"
+                onClick={() => setShowForm((v) => !v)}
+                className="btn-primary"
+              >
+                <Plus className="h-4 w-4" />
+                {showForm ? 'Close form' : 'Add unit'}
+              </button>
+            )}
+          </>
+        }
+      />
 
       {error && (
         <div className="p-3 rounded-lg bg-rose-50 border border-rose-200 text-sm text-rose-700">
@@ -115,91 +115,92 @@ export function UnitsPage() {
       )}
 
       {showForm && (
-        <form
-          onSubmit={handleCreateUnit}
-          className="bg-white border border-slate-200 rounded-xl p-5 space-y-4"
-        >
-          <h2 className="text-base font-semibold text-slate-900">Create rental unit</h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <form onSubmit={handleCreateUnit} className="card p-5 space-y-4">
+          <h2 className="text-base font-semibold text-ink">Create rental unit</h2>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">Unit number</label>
+              <label htmlFor="unit-number" className="label">
+                Unit number
+              </label>
               <input
+                id="unit-number"
                 type="text"
                 required
                 placeholder="e.g. A-105"
                 value={form.unitNumber}
                 onChange={(e) => setForm({ ...form, unitNumber: e.target.value })}
-                className="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm"
+                className="input"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">Address</label>
+              <label htmlFor="unit-address" className="label">
+                Address
+              </label>
               <input
+                id="unit-address"
                 type="text"
                 required
                 placeholder="Building / Street"
                 value={form.address}
                 onChange={(e) => setForm({ ...form, address: e.target.value })}
-                className="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm"
+                className="input"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">Monthly rent (INR)</label>
+              <label htmlFor="unit-rent" className="label">
+                Monthly rent (INR)
+              </label>
               <input
+                id="unit-rent"
                 type="number"
                 min="1"
                 required
                 placeholder="20000"
                 value={form.monthlyRent}
                 onChange={(e) => setForm({ ...form, monthlyRent: e.target.value })}
-                className="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm tabular-nums"
+                className="input tabular-nums"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">Current tenant</label>
+              <label htmlFor="unit-tenant" className="label">
+                Current tenant
+              </label>
               <input
+                id="unit-tenant"
                 type="text"
                 required
                 placeholder="Full name"
                 value={form.tenantName}
                 onChange={(e) => setForm({ ...form, tenantName: e.target.value })}
-                className="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm"
+                className="input"
               />
             </div>
           </div>
           <div className="flex justify-end gap-2">
-            <button
-              type="button"
-              onClick={() => setShowForm(false)}
-              className="px-3.5 py-2 rounded-lg text-sm font-medium border border-slate-300 text-slate-700"
-            >
+            <button type="button" onClick={() => setShowForm(false)} className="btn-secondary">
               Cancel
             </button>
-            <button
-              type="submit"
-              disabled={saving}
-              className="px-4 py-2 rounded-lg text-sm font-medium bg-indigo-700 hover:bg-indigo-800 text-white disabled:opacity-60"
-            >
+            <button type="submit" disabled={saving} className="btn-primary">
               {saving ? 'Saving...' : 'Save unit'}
             </button>
           </div>
         </form>
       )}
 
-      <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
+      <div className="card overflow-hidden">
         {loading ? (
-          <div className="p-8 text-sm text-slate-500">Loading units...</div>
+          <div className="p-8 text-sm text-ink/50">Loading units...</div>
         ) : units.length === 0 ? (
-          <div className="p-8 text-center text-sm text-slate-500">
+          <div className="p-8 text-center text-sm text-ink/50">
             {showArchived
               ? 'No archived units.'
-              : 'No active units yet. Click "Add unit" to create your first rental unit.'}
+              : 'No active units yet. Use Add unit to create the first one.'}
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
+            <table className="w-full border-collapse text-left">
               <thead>
-                <tr className="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-600">
+                <tr className="table-head border-b border-brand-900/10">
                   <th className="py-3 px-4">Unit</th>
                   <th className="py-3 px-4">Address</th>
                   <th className="py-3 px-4">Tenant</th>
@@ -209,36 +210,36 @@ export function UnitsPage() {
                   <th className="py-3 px-4 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 text-sm">
+              <tbody className="divide-y divide-brand-900/5 text-sm">
                 {units.map((u) => (
-                  <tr key={u.id} className="hover:bg-slate-50/70">
-                    <td className="py-3 px-4 font-semibold text-indigo-700">
+                  <tr key={u.id} className="hover:bg-cream-50/60">
+                    <td className="py-3 px-4 font-semibold text-brand-700">
                       <Link to={`/units/${u.id}`} className="hover:underline">
                         {u.unitNumber}
                       </Link>
                     </td>
-                    <td className="py-3 px-4 text-slate-600">{u.address}</td>
-                    <td className="py-3 px-4 text-slate-800">{u.tenantName}</td>
-                    <td className="py-3 px-4 text-right font-medium text-slate-900 tabular-nums">
+                    <td className="py-3 px-4 text-ink/60">{u.address}</td>
+                    <td className="py-3 px-4 text-ink/80">{u.tenantName}</td>
+                    <td className="py-3 px-4 text-right font-medium text-ink tabular-nums">
                       {formatCurrency(u.monthlyRent)}
                     </td>
-                    <td className="py-3 px-4 text-right text-slate-700 tabular-nums">
+                    <td className="py-3 px-4 text-right text-ink/70 tabular-nums">
                       {formatCurrency(u.paidThisMonth)}
                     </td>
                     <td className="py-3 px-4">
                       <RentStatusBadge status={u.paymentStatus} />
                     </td>
-                    <td className="py-3 px-4 text-right space-x-2 whitespace-nowrap">
+                    <td className="space-x-2 whitespace-nowrap px-4 py-3 text-right">
                       <Link
                         to={`/units/${u.id}`}
-                        className="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-medium border border-slate-300 text-slate-700 hover:bg-slate-100"
+                        className="inline-flex items-center rounded-md border border-brand-900/15 bg-white px-2.5 py-1 text-xs font-medium text-ink/70 hover:bg-brand-50"
                       >
                         Open
                       </Link>
                       <button
                         type="button"
                         onClick={() => handleToggleArchive(u)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium border border-slate-300 text-slate-700 hover:bg-slate-100"
+                        className="inline-flex items-center gap-1 rounded-md border border-brand-900/15 bg-white px-2.5 py-1 text-xs font-medium text-ink/70 hover:bg-brand-50"
                       >
                         {u.isArchived ? (
                           <>
