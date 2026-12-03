@@ -1,7 +1,8 @@
-import { ArrowLeft, Lock, UserPlus, X } from 'lucide-react';
+import { Lock, UserPlus, X } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import { apiRequest } from '../api/client.js';
+import { BackLink, PageHeader } from '../components/PageHeader.jsx';
 import {
   PriorityBadge,
   RequestStatusBadge,
@@ -157,10 +158,10 @@ export function RequestDetailPage() {
     }
   }
 
-  if (loading) return <div className="text-sm text-slate-500">Loading maintenance request...</div>;
+  if (loading) return <div className="text-sm text-ink/50">Loading maintenance request...</div>;
   if (!request) {
     return (
-      <div className="p-4 rounded-lg bg-rose-50 border border-rose-200 text-sm text-rose-700">
+      <div className="rounded-lg border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">
         {error || 'Request not found'}
       </div>
     );
@@ -172,70 +173,65 @@ export function RequestDetailPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <Link
-            to="/requests"
-            className="p-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-600"
-          >
-            <ArrowLeft className="w-4 h-4" />
-          </Link>
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-xl font-semibold text-slate-900">
-                Unit {request.unit?.unitNumber} Maintenance
-              </h1>
+      <div className="space-y-2">
+        <BackLink to="/requests">Requests</BackLink>
+        <PageHeader
+          title={
+            <span className="flex flex-wrap items-center gap-2">
+              Unit {request.unit?.unitNumber} maintenance
               <PriorityBadge priority={request.priority} />
               <RequestStatusBadge status={request.status} />
-            </div>
-            <p className="text-xs text-slate-500 mt-1">
-              {request.unit?.address} · Logged {formatDateTime(request.createdAt)}
-            </p>
-          </div>
-        </div>
+            </span>
+          }
+          description={`${request.unit?.address} · Logged ${formatDateTime(request.createdAt)}`}
+          actions={
+            <>
+              <button
+                type="button"
+                onClick={() => setEditing((v) => !v)}
+                className="btn-secondary"
+              >
+                {editing ? 'Cancel edit' : 'Edit details'}
+              </button>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setEditing((v) => !v)}
-            className="px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
-          >
-            {editing ? 'Cancel edit' : 'Edit details'}
-          </button>
-
-          {nextMoves.map((move) => (
-            <button
-              key={move.status}
-              type="button"
-              disabled={busy}
-              onClick={() => handleTransition(move.status)}
-              className="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-indigo-700 hover:bg-indigo-800 text-white disabled:opacity-60"
-            >
-              {move.label}
-            </button>
-          ))}
-        </div>
+              {nextMoves.map((move) => (
+                <button
+                  key={move.status}
+                  type="button"
+                  disabled={busy}
+                  onClick={() => handleTransition(move.status)}
+                  className="btn-primary"
+                >
+                  {move.label}
+                </button>
+              ))}
+            </>
+          }
+        />
       </div>
 
       {error && (
-        <div className="p-3 rounded-lg bg-rose-50 border border-rose-200 text-sm text-rose-700">
+        <div className="rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700">
           {error}
         </div>
       )}
 
       {/* Details & Edit */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2 space-y-6">
-          <section className="bg-white border border-slate-200 rounded-xl p-5">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <div className="space-y-6 lg:col-span-2">
+          <section className="card p-5">
             {editing ? (
               <form onSubmit={handleSaveDetails} className="space-y-4">
-                <h2 className="text-base font-semibold text-slate-900">Edit description & priority</h2>
+                <h2 className="text-base font-semibold text-ink">Edit description and priority</h2>
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">Priority</label>
+                  <label htmlFor="request-edit-priority" className="label">
+                    Priority
+                  </label>
                   <select
+                    id="request-edit-priority"
                     value={editForm.priority}
                     onChange={(e) => setEditForm({ ...editForm, priority: e.target.value })}
-                    className="w-full sm:w-48 px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white"
+                    className="input sm:w-48"
                   >
                     <option value="LOW">LOW</option>
                     <option value="MEDIUM">MEDIUM</option>
@@ -244,66 +240,64 @@ export function RequestDetailPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">Description</label>
+                  <label htmlFor="request-edit-description" className="label">
+                    Description
+                  </label>
                   <textarea
+                    id="request-edit-description"
                     rows={3}
                     required
                     value={editForm.description}
                     onChange={(e) => setEditForm({ ...editForm, description: e.target.value })}
-                    className="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm"
+                    className="input"
                   />
                 </div>
-                <div className="flex justify-end gap-2">
-                  <button
-                    type="submit"
-                    disabled={busy}
-                    className="px-4 py-2 rounded-lg text-sm font-medium bg-indigo-700 hover:bg-indigo-800 text-white"
-                  >
+                <div className="flex justify-end">
+                  <button type="submit" disabled={busy} className="btn-primary">
                     Save changes
                   </button>
                 </div>
               </form>
             ) : (
               <div>
-                <h2 className="text-sm font-semibold text-slate-500 mb-2">Issue description</h2>
-                <p className="text-slate-900 text-sm leading-relaxed whitespace-pre-line">
+                <h2 className="mb-2 text-sm font-semibold text-ink/60">Description</h2>
+                <p className="whitespace-pre-line text-sm leading-relaxed text-ink">
                   {request.description}
                 </p>
-                <div className="mt-4 pt-3 border-t border-slate-100 text-xs text-slate-500">
-                  Lifecycle flow: Reported → Triaged → Scheduled (requires contractor) → Resolved → Reopen to Triaged
+                <div className="mt-4 border-t border-brand-900/5 pt-3 text-xs text-ink/50">
+                  Reported to Triaged to Scheduled to Resolved. Reopening returns to Triaged.
                 </div>
               </div>
             )}
           </section>
 
-          {/* Immutable Timeline */}
-          <section className="bg-white border border-slate-200 rounded-xl p-5 space-y-4">
-            <div className="flex items-center justify-between">
-              <h2 className="text-base font-semibold text-slate-900">Audit Timeline</h2>
-              <span className="inline-flex items-center gap-1 text-xs text-slate-500">
-                <Lock className="w-3.5 h-3.5" />
-                Immutable (cannot be edited or deleted)
+          <section className="card p-5 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-base font-semibold text-ink">Timeline</h2>
+              <span className="inline-flex items-center gap-1 text-xs text-ink/50">
+                <Lock className="h-3.5 w-3.5" />
+                Read-only
               </span>
             </div>
 
-            <div className="space-y-3 border-l-2 border-slate-200 ml-2 pl-4">
+            <div className="ml-2 space-y-3 border-l-2 border-brand-900/10 pl-4">
               {timeline.map((ev) => (
                 <div key={ev.id} className="relative text-sm">
-                  <span className="w-2.5 h-2.5 rounded-full bg-indigo-600 absolute -left-[21px] top-1.5 ring-4 ring-white" />
+                  <span className="absolute -left-[21px] top-1.5 h-2.5 w-2.5 rounded-full bg-brand-600 ring-4 ring-white" />
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-semibold text-slate-900">
+                    <span className="font-semibold text-ink">
                       {EVENT_LABELS[ev.eventType] || ev.eventType}
                     </span>
-                    <span className="text-xs text-slate-500 tabular-nums">
+                    <span className="text-xs text-ink/50 tabular-nums">
                       {formatDateTime(ev.createdAt)}
                     </span>
                   </div>
 
-                  <div className="text-xs text-slate-600 mt-0.5">
-                    By <span className="font-medium text-slate-800">{ev.actorName}</span> ({ev.actorRole})
+                  <div className="mt-0.5 text-xs text-ink/60">
+                    By <span className="font-medium text-ink/80">{ev.actorName}</span> ({ev.actorRole})
                     {ev.eventType === 'STATUS_CHANGED' && (
                       <span>
-                        {' '}· {ev.fromValue} → <strong>{ev.toValue}</strong>
+                        {' '}· {ev.fromValue} to <strong>{ev.toValue}</strong>
                       </span>
                     )}
                     {(ev.eventType === 'CONTRACTOR_ASSIGNED' ||
@@ -315,7 +309,7 @@ export function RequestDetailPage() {
                   </div>
 
                   {ev.note && (
-                    <div className="mt-1.5 p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-700">
+                    <div className="mt-1.5 rounded-lg border border-brand-900/10 bg-cream-50 p-2.5 text-xs text-ink/70">
                       {ev.note}
                     </div>
                   )}
@@ -323,18 +317,18 @@ export function RequestDetailPage() {
               ))}
             </div>
 
-            <form onSubmit={handleAddNote} className="pt-3 border-t border-slate-200 flex gap-2">
+            <form onSubmit={handleAddNote} className="flex gap-2 border-t border-brand-900/10 pt-3">
               <input
                 type="text"
                 value={noteInput}
                 onChange={(e) => setNoteInput(e.target.value)}
-                placeholder="Add an immutable note to this timeline..."
-                className="flex-1 px-3 py-2 rounded-lg border border-slate-300 text-sm"
+                placeholder="Add a note"
+                className="input flex-1"
               />
               <button
                 type="submit"
                 disabled={busy || !noteInput.trim()}
-                className="px-4 py-2 rounded-lg text-sm font-medium bg-slate-900 hover:bg-slate-800 text-white disabled:opacity-50"
+                className="btn-primary"
               >
                 Add note
               </button>
@@ -342,35 +336,34 @@ export function RequestDetailPage() {
           </section>
         </div>
 
-        {/* Assigned Contractors */}
         <aside className="space-y-4">
-          <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-4">
-            <h2 className="text-base font-semibold text-slate-900">Assigned Contractors</h2>
+          <div className="card p-5 space-y-4">
+            <h2 className="text-base font-semibold text-ink">Contractors</h2>
 
             {request.assignedContractors?.length === 0 ? (
-              <p className="text-xs text-slate-500">
-                No contractors assigned yet. At least one contractor is required before scheduling.
+              <p className="text-xs text-ink/50">
+                No contractors assigned. At least one is required before scheduling.
               </p>
             ) : (
               <ul className="space-y-2">
                 {request.assignedContractors.map((c) => (
                   <li
                     key={c.id}
-                    className="flex items-center justify-between p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-sm"
+                    className="flex items-center justify-between rounded-lg border border-brand-900/10 bg-cream-50 p-2.5 text-sm"
                   >
                     <div>
-                      <div className="font-medium text-slate-900">{c.name}</div>
-                      <div className="text-xs text-slate-500">{c.email}</div>
+                      <div className="font-medium text-ink">{c.name}</div>
+                      <div className="text-xs text-ink/50">{c.email}</div>
                     </div>
                     {isManager && (
                       <button
                         type="button"
                         disabled={busy}
                         onClick={() => handleUnassign(c.id)}
-                        className="p-1 text-slate-400 hover:text-rose-600"
+                        className="p-1 text-ink/40 hover:text-rose-600"
                         title="Remove contractor"
                       >
-                        <X className="w-4 h-4" />
+                        <X className="h-4 w-4" />
                       </button>
                     )}
                   </li>
@@ -379,15 +372,16 @@ export function RequestDetailPage() {
             )}
 
             {isManager && (
-              <form onSubmit={handleAssign} className="pt-3 border-t border-slate-200 space-y-2">
-                <label className="block text-xs font-medium text-slate-700">
-                  Assign contractor
+              <form onSubmit={handleAssign} className="space-y-2 border-t border-brand-900/10 pt-3">
+                <label htmlFor="assign-contractor" className="label">
+                  Add contractor
                 </label>
                 <div className="flex gap-2">
                   <select
+                    id="assign-contractor"
                     value={selectedContractorId}
                     onChange={(e) => setSelectedContractorId(e.target.value)}
-                    className="flex-1 px-2.5 py-2 rounded-lg border border-slate-300 text-xs bg-white"
+                    className="input flex-1 text-xs"
                   >
                     <option value="">Select contractor...</option>
                     {availableContractors.map((c) => (
@@ -399,9 +393,9 @@ export function RequestDetailPage() {
                   <button
                     type="submit"
                     disabled={busy || !selectedContractorId}
-                    className="inline-flex items-center gap-1 px-3 py-2 rounded-lg text-xs font-medium bg-indigo-700 hover:bg-indigo-800 text-white disabled:opacity-50"
+                    className="btn-primary"
                   >
-                    <UserPlus className="w-3.5 h-3.5" />
+                    <UserPlus className="h-3.5 w-3.5" />
                     Add
                   </button>
                 </div>
