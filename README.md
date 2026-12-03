@@ -46,6 +46,7 @@ The browser never decides access. Express verifies the JWT, checks the role, and
 | Database | MongoDB (Atlas for hosted deploy; in-memory MongoDB for the local demo) |
 | Tests | Node's built-in test runner, Supertest, `mongodb-memory-server` |
 | Planned hosting | Render for the API and static frontend, or Vercel for the frontend; MongoDB Atlas for the database |
+| Live deployment | Frontend on [Vercel](https://frontend-beta-six-ovp0s1p021.vercel.app), API on [Render](https://vasati-api.onrender.com/api/health), database on MongoDB Atlas |
 
 ## Quick start
 
@@ -198,19 +199,27 @@ Never commit `.env` files. The repo's `.gitignore` excludes them.
 
 ## Deployment
 
-The app is **not deployed yet**. The repo is ready for a free-tier deploy:
+Live deployment:
+
+- **Live application (Vercel):** https://frontend-beta-six-ovp0s1p021.vercel.app
+- **Live API (Render):** https://vasati-api.onrender.com ([Health check](https://vasati-api.onrender.com/api/health))
+- **GitHub repository:** https://github.com/adit-syntax/busy-assignment
+- **Database:** MongoDB Atlas
+
+*(Note: The Render free-tier API sleeps when idle; the first request after inactivity may take 30–60 seconds to wake up.)*
+
+Deployment config included in the repo:
 
 - `render.yaml` - Render Blueprint for the API and a static frontend.
-- `frontend/vercel.json` - SPA rewrite if you deploy the frontend to Vercel instead.
+- `frontend/vercel.json` - SPA rewrite for Vercel (`/* -> /index.html`).
 
-Steps:
+If redeploying from scratch:
 
 1. Push this folder to a public GitHub repository.
 2. Create a free MongoDB Atlas cluster, add a database user, allow network access (`0.0.0.0/0` for the demo), and copy the `MONGO_URI`.
-3. In Render, create a Blueprint from `render.yaml` and set `MONGO_URI` and `CORS_ORIGIN`.
-4. After the API is live, run `npm run seed` once in the Render shell.
-5. Set `VITE_API_URL` to the API URL and redeploy the frontend. If you use Vercel, deploy the `frontend/` directory.
-6. Put the repo and live URLs in `SUBMISSION.md`.
+3. In Render, create a Web Service (root directory `backend`, build `npm install`, start `npm start`) or Blueprint from `render.yaml` and set `MONGO_URI`, `JWT_SECRET`, and `CORS_ORIGIN`.
+4. After the API is live, run `npm run seed` once against `MONGO_URI`.
+5. Set `VITE_API_URL` to the Render API URL and deploy `frontend/` to Vercel.
 
 The full checklist, credentials, cold-start note, and reflection answers are in [SUBMISSION.md](SUBMISSION.md).
 

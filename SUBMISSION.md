@@ -2,26 +2,19 @@
 
 ## Links
 
-- **GitHub repository:** <add your public GitHub repo URL here>
-- **Live application:** <add your deployed frontend URL here>
+- **GitHub repository:** https://github.com/adit-syntax/busy-assignment
+- **Live application (Vercel):** https://frontend-beta-six-ovp0s1p021.vercel.app
+- **Live API (Render):** https://vasati-api.onrender.com ([Health check](https://vasati-api.onrender.com/api/health))
 
 ## Deployment status
 
-The app is not deployed yet. This build machine had no access to the Vercel, Render, or MongoDB Atlas accounts, so I could not create the free-tier resources or record a live URL. The repo is ready for a free-tier deploy:
+The app is deployed and live:
 
-- `render.yaml` is a Render Blueprint for the API and a static frontend.
-- `frontend/vercel.json` adds SPA rewrites if the frontend is deployed to Vercel.
+- **Frontend:** Vercel (`vasati/frontend`, with `frontend/vercel.json` SPA rewrites and `VITE_API_URL=https://vasati-api.onrender.com`).
+- **Backend API:** Render Web Service (`vasati/backend` at `https://vasati-api.onrender.com`).
+- **Database:** MongoDB Atlas (`Cluster0`).
 
-To finish the deploy:
-
-1. Push this folder to a public GitHub repository.
-2. Create a free MongoDB Atlas cluster, add a database user, and allow network access (`0.0.0.0/0` for the demo); copy the `MONGO_URI`.
-3. In Render, create a Blueprint from `render.yaml`. Set `MONGO_URI` and `CORS_ORIGIN` (the static frontend URL). The blueprint generates `JWT_SECRET` and sets `JWT_EXPIRES_IN=7d` and `RENT_GRACE_DAYS=1`.
-4. After the API is live, open the Render shell and run `npm run seed` once.
-5. Set `VITE_API_URL` to the API URL and redeploy the frontend. The blueprint includes a static frontend; if you prefer Vercel, deploy the `frontend/` directory with `frontend/vercel.json`.
-6. Put the GitHub and live URLs in the Links section above.
-
-Until then, the local demo steps below are the working path.
+`render.yaml` is also included for Blueprint-based deploys on Render.
 
 ## Run locally
 
@@ -71,7 +64,7 @@ The login screen also has two one-click demo cards for the manager and Ravi.
 | Frontend | React 18, Vite, Tailwind CSS, Lucide icons | Fast to build, easy to keep tidy, and no heavy UI library to explain |
 | Backend | Node.js, Express, Zod, JWT, bcryptjs | Simple REST API with role checks and validation I can point to |
 | Database | MongoDB with Mongoose | Quick to model units, requests, and the timeline; good aggregation for search and stats |
-| Planned hosting | Vercel (frontend), Render (backend), MongoDB Atlas (free cluster) | A free-tier path that matches the MERN stack; not deployed yet |
+| Hosting | Vercel (frontend), Render (backend), MongoDB Atlas (free cluster) | Deployed live on free-tier hosting matching the MERN stack |
 
 ## Goal checklist
 
