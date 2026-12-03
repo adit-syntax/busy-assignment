@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { env } from '../config/env.js';
-import { asyncHandler } from '../middleware/errorHandler.js';
+import { AppError, asyncHandler } from '../middleware/errorHandler.js';
 import { RentPayment } from '../models/RentPayment.js';
 import { Unit } from '../models/Unit.js';
 import { toCsv } from '../utils/csv.js';
@@ -21,10 +21,25 @@ const bulkRentSchema = z.object({
 export const bulkRecordRent = asyncHandler(async (req, res) => {
   const { month, entries } = bulkRentSchema.parse(req.body);
 
+  const seen = new Set();
+  const duplicates = new Set();
+  for (const entry of entries) {
+    const key = entry.unitIdentifier.toLowerCase().trim();
+    if (seen.has(key)) duplicates.add(key);
+    seen.add(key);
+  }
+  if (duplicates.size > 0) {
+    throw new AppError(
+      `Duplicate unit identifiers in one batch: ${[...duplicates].join(', ')}. Each unit can appear once per upload.`,
+      400
+    );
+  }
+
   const units = await Unit.find().lean();
   const unitByNumber = new Map(units.map((u) => [u.unitNumber.toLowerCase().trim(), u]));
 
   const rows = [];
+  const payments = [];
   const summary = {
     total: entries.length,
     matched: 0,
@@ -50,14 +65,6 @@ export const bulkRecordRent = asyncHandler(async (req, res) => {
       continue;
     }
 
-    await RentPayment.create({
-      unitId: unit._id,
-      month,
-      amount: entry.amount,
-      recordedBy: req.user._id,
-      note: 'Bulk rent import',
-    });
-
     let classification = 'matched';
     if (entry.amount < unit.monthlyRent) {
       classification = 'underpaid';
@@ -66,6 +73,13 @@ export const bulkRecordRent = asyncHandler(async (req, res) => {
     }
 
     summary[classification] += 1;
+    payments.push({
+      unitId: unit._id,
+      month,
+      amount: entry.amount,
+      recordedBy: req.user._id,
+      note: 'Bulk rent import',
+    });
     rows.push({
       unitIdentifier: unit.unitNumber,
       unitId: unit._id.toString(),
@@ -75,6 +89,10 @@ export const bulkRecordRent = asyncHandler(async (req, res) => {
       classification,
       recorded: true,
     });
+  }
+
+  if (payments.length > 0) {
+    await RentPayment.insertMany(payments, { ordered: true });
   }
 
   res.status(201).json({ month, summary, rows });
