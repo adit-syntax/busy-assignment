@@ -1,15 +1,53 @@
+import {
+  ArrowRight,
+  Bell,
+  CalendarCheck,
+  CheckCircle2,
+  CircleDollarSign,
+  Wrench,
+} from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { apiRequest } from '../api/client.js';
+import { PageHeader } from '../components/PageHeader.jsx';
 import { formatCurrency } from '../components/StatusBadges.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 
 const STATUS_ORDER = [
-  { key: 'REPORTED', label: 'Reported', barColor: 'bg-slate-500' },
-  { key: 'TRIAGED', label: 'Triaged', barColor: 'bg-amber-500' },
-  { key: 'SCHEDULED', label: 'Scheduled', barColor: 'bg-blue-600' },
-  { key: 'RESOLVED', label: 'Resolved', barColor: 'bg-emerald-600' },
+  { key: 'REPORTED', label: 'Reported', barColor: 'bg-brand-300' },
+  { key: 'TRIAGED', label: 'Triaged', barColor: 'bg-amber-400' },
+  { key: 'SCHEDULED', label: 'Scheduled', barColor: 'bg-sky-500' },
+  { key: 'RESOLVED', label: 'Resolved', barColor: 'bg-emerald-500' },
 ];
+
+function KpiCard({ icon: Icon, label, value, hint, tone = 'default' }) {
+  const tones = {
+    default: 'bg-brand-50 text-brand-700',
+    danger: 'bg-rose-50 text-rose-600',
+    success: 'bg-emerald-50 text-emerald-600',
+    gold: 'bg-amber-50 text-amber-600',
+  };
+  const valueTone = {
+    default: 'text-ink',
+    danger: 'text-rose-700',
+    success: 'text-emerald-700',
+    gold: 'text-ink',
+  };
+  return (
+    <div className="card p-5">
+      <div className="flex items-start justify-between">
+        <p className="text-sm font-medium text-ink/60">{label}</p>
+        <span className={`flex h-9 w-9 items-center justify-center rounded-xl ${tones[tone]}`}>
+          <Icon className="h-4 w-4" strokeWidth={1.75} />
+        </span>
+      </div>
+      <p className={`mt-3 text-3xl font-semibold tabular-nums tracking-tight ${valueTone[tone]}`}>
+        {value}
+      </p>
+      {hint && <p className="mt-1 text-xs text-ink/40">{hint}</p>}
+    </div>
+  );
+}
 
 export function DashboardPage() {
   const { user } = useAuth();
@@ -26,21 +64,21 @@ export function DashboardPage() {
 
   if (loading) {
     return (
-      <div className="space-y-6 animate-pulse">
-        <div className="h-8 w-48 bg-slate-200 rounded" />
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="animate-pulse space-y-6">
+        <div className="h-9 w-56 rounded-lg bg-brand-900/10" />
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {[1, 2, 3, 4].map((n) => (
-            <div key={n} className="h-28 bg-white border border-slate-200 rounded-xl" />
+            <div key={n} className="h-32 rounded-xl border border-brand-900/10 bg-white" />
           ))}
         </div>
-        <div className="h-64 bg-white border border-slate-200 rounded-xl" />
+        <div className="h-64 rounded-xl border border-brand-900/10 bg-white" />
       </div>
     );
   }
 
   if (error) {
     return (
-      <div className="p-4 rounded-xl bg-rose-50 border border-rose-200 text-sm text-rose-700">
+      <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">
         {error}
       </div>
     );
@@ -51,86 +89,127 @@ export function DashboardPage() {
   const maxWeekly = Math.max(1, ...(data.resolvedPerWeek || []).map((w) => w.count));
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold text-slate-900">
-            {isManager ? 'Portfolio Dashboard' : 'My Maintenance Overview'}
-          </h1>
-          <p className="text-sm text-slate-500 mt-0.5">
-            {isManager
-              ? `Rent and maintenance summary for ${data.month}`
-              : 'Summary of maintenance requests assigned to you'}
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          <Link
-            to="/requests"
-            className="px-3.5 py-2 rounded-lg text-sm font-medium bg-indigo-700 hover:bg-indigo-800 text-white transition-colors"
-          >
-            View requests
-          </Link>
-          {isManager && (
-            <Link
-              to="/rent-bulk"
-              className="px-3.5 py-2 rounded-lg text-sm font-medium bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 transition-colors"
-            >
-              Bulk rent & CSV
+    <div className="space-y-7">
+      <PageHeader
+        title={isManager ? 'Dashboard' : 'Overview'}
+        description={
+          isManager
+            ? `Rent and maintenance summary for ${data.month}.`
+            : 'Maintenance requests assigned to you.'
+        }
+        actions={
+          <>
+            <Link to="/requests" className="btn-primary">
+              View requests
+              <ArrowRight className="h-4 w-4" />
             </Link>
-          )}
-        </div>
+            {isManager && (
+              <Link to="/rent-bulk" className="btn-secondary">
+                Bulk rent
+              </Link>
+            )}
+          </>
+        }
+      />
+
+      <div
+        className={`grid grid-cols-1 gap-4 sm:grid-cols-2 ${
+          isManager ? 'lg:grid-cols-4' : 'lg:grid-cols-2'
+        }`}
+      >
+        <KpiCard
+          icon={Wrench}
+          label="Open requests"
+          value={data.kpis.openRequests}
+          hint="Reported, triaged, or scheduled"
+        />
+        {isManager && (
+          <KpiCard
+            icon={Bell}
+            label="Units overdue"
+            value={data.kpis.overdueUnits}
+            hint={`Past grace for ${data.month}`}
+            tone="danger"
+          />
+        )}
+        <KpiCard
+          icon={CheckCircle2}
+          label="Resolved this week"
+          value={data.kpis.resolvedThisWeek}
+          hint="Since Monday"
+          tone="success"
+        />
+        {isManager && (
+          <KpiCard
+            icon={CircleDollarSign}
+            label="Collected this month"
+            value={formatCurrency(data.kpis.rentCollectedThisMonth)}
+            hint={`Payments logged in ${data.month}`}
+            tone="gold"
+          />
+        )}
       </div>
 
-      {/* Headline KPIs */}
-      <div className={`grid grid-cols-1 sm:grid-cols-2 ${isManager ? 'lg:grid-cols-4' : 'lg:grid-cols-2'} gap-4`}>
-        <div className="bg-white border border-slate-200 rounded-xl p-5">
-          <div className="text-sm font-medium text-slate-500">Open maintenance requests</div>
-          <div className="mt-2 text-3xl font-semibold text-slate-900 tabular-nums">
-            {data.kpis.openRequests}
-          </div>
-        </div>
-
-        {isManager && (
-          <div className="bg-white border border-slate-200 rounded-xl p-5">
-            <div className="text-sm font-medium text-slate-500">Units overdue this month</div>
-            <div className="mt-2 text-3xl font-semibold text-rose-700 tabular-nums">
-              {data.kpis.overdueUnits}
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
+        {/* 8-week trend */}
+        <section className="card p-5 lg:col-span-2">
+          <div className="flex items-start justify-between">
+            <div>
+              <h2 className="text-base font-semibold text-ink">Requests resolved per week</h2>
+              <p className="text-xs text-ink/45">Last 8 weeks.</p>
             </div>
+            <span className="rounded-full bg-brand-50 px-2.5 py-1 text-xs font-semibold text-brand-700">
+              8 weeks
+            </span>
           </div>
-        )}
 
-        <div className="bg-white border border-slate-200 rounded-xl p-5">
-          <div className="text-sm font-medium text-slate-500">Resolved this week</div>
-          <div className="mt-2 text-3xl font-semibold text-emerald-700 tabular-nums">
-            {data.kpis.resolvedThisWeek}
+          <div className="mt-6 grid h-48 grid-cols-8 items-end gap-2 border-b border-brand-900/10 pb-2 sm:gap-3">
+            {(data.resolvedPerWeek || []).map((bucket) => {
+              const heightPct = Math.round((bucket.count / maxWeekly) * 100);
+              return (
+                <div key={bucket.week} className="flex h-full flex-col items-center justify-end">
+                  <span className="mb-1 text-xs font-semibold tabular-nums text-ink/70">
+                    {bucket.count}
+                  </span>
+                  <div className="flex w-full max-w-[44px] flex-1 items-end">
+                    <div
+                      className="w-full rounded-t-md bg-brand-600 transition-colors hover:bg-brand-700"
+                      style={{ height: `${Math.max(bucket.count > 0 ? 10 : 3, heightPct)}%` }}
+                      title={`${bucket.week}: ${bucket.count} resolved`}
+                    />
+                  </div>
+                </div>
+              );
+            })}
           </div>
-        </div>
 
-        {isManager && (
-          <div className="bg-white border border-slate-200 rounded-xl p-5">
-            <div className="text-sm font-medium text-slate-500">Rent collected this month</div>
-            <div className="mt-2 text-3xl font-semibold text-slate-900 tabular-nums">
-              {formatCurrency(data.kpis.rentCollectedThisMonth)}
-            </div>
+          <div className="mt-2 grid grid-cols-8 gap-2 sm:gap-3">
+            {(data.resolvedPerWeek || []).map((bucket) => (
+              <div
+                key={bucket.week}
+                className="truncate text-center text-[11px] tabular-nums text-ink/40"
+              >
+                {bucket.week}
+              </div>
+            ))}
           </div>
-        )}
-      </div>
+        </section>
 
-      {/* Breakdowns */}
-      <div className={`grid grid-cols-1 ${isManager ? 'lg:grid-cols-2' : ''} gap-6`}>
-        <section className="bg-white border border-slate-200 rounded-xl p-5">
-          <h2 className="text-base font-semibold text-slate-900 mb-4">Requests by status</h2>
-          <div className="space-y-3.5">
+        {/* Status breakdown */}
+        <section className="card p-5">
+          <h2 className="text-base font-semibold text-ink">By status</h2>
+          <p className="text-xs text-ink/45">Current requests by status.</p>
+          <div className="mt-5 space-y-4">
             {STATUS_ORDER.map((s) => {
               const count = data.byStatus?.[s.key] || 0;
               const pct = Math.round((count / totalStatus) * 100);
               return (
                 <div key={s.key}>
-                  <div className="flex items-center justify-between text-sm mb-1">
-                    <span className="font-medium text-slate-700">{s.label}</span>
-                    <span className="text-slate-600 tabular-nums">{count}</span>
+                  <div className="mb-1 flex items-center justify-between text-sm">
+                    <span className="font-medium text-ink/70">{s.label}</span>
+                    <span className="tabular-nums text-ink/50">{count}</span>
                   </div>
-                  <div className="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                  <div className="h-2 w-full overflow-hidden rounded-full bg-brand-900/5">
                     <div
                       className={`h-full rounded-full ${s.barColor}`}
                       style={{ width: `${pct}%` }}
@@ -141,64 +220,32 @@ export function DashboardPage() {
             })}
           </div>
         </section>
-
-        {isManager && (
-          <section className="bg-white border border-slate-200 rounded-xl p-5">
-            <h2 className="text-base font-semibold text-slate-900 mb-4">Requests by contractor</h2>
-            <div className="divide-y divide-slate-100">
-              {(data.byContractor || []).map((row) => (
-                <div
-                  key={row.contractorId || 'unassigned'}
-                  className="py-2.5 flex items-center justify-between text-sm"
-                >
-                  <span className="font-medium text-slate-700">{row.name}</span>
-                  <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-800 tabular-nums">
-                    {row.count}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </section>
-        )}
       </div>
 
-      {/* 8-week resolved chart */}
-      <section className="bg-white border border-slate-200 rounded-xl p-5">
-        <div className="flex items-center justify-between mb-6">
-          <h2 className="text-base font-semibold text-slate-900">
-            Requests resolved per week (last 8 weeks)
-          </h2>
-          <span className="text-xs text-slate-500">Weekly UTC buckets</span>
-        </div>
-
-        <div className="grid grid-cols-8 gap-2 sm:gap-4 items-end h-48 pt-6 border-b border-slate-200 pb-2">
-          {(data.resolvedPerWeek || []).map((bucket) => {
-            const heightPct = Math.round((bucket.count / maxWeekly) * 100);
-            return (
-              <div key={bucket.week} className="flex flex-col items-center justify-end h-full">
-                <span className="text-xs font-semibold text-slate-700 mb-1 tabular-nums">
-                  {bucket.count}
-                </span>
-                <div className="w-full max-w-[40px] flex-1 flex items-end">
-                  <div
-                    className="w-full bg-indigo-600 hover:bg-indigo-700 rounded-t-md transition-all"
-                    style={{ height: `${Math.max(bucket.count > 0 ? 10 : 2, heightPct)}%` }}
-                    title={`${bucket.week}: ${bucket.count} resolved`}
-                  />
-                </div>
-              </div>
-            );
-          })}
-        </div>
-
-        <div className="grid grid-cols-8 gap-2 sm:gap-4 mt-2">
-          {(data.resolvedPerWeek || []).map((bucket) => (
-            <div key={bucket.week} className="text-center text-[11px] text-slate-500 tabular-nums truncate">
-              {bucket.week}
+      {isManager && (
+        <section className="card p-5">
+          <div className="flex items-start justify-between">
+            <div>
+              <h2 className="text-base font-semibold text-ink">By contractor</h2>
+              <p className="text-xs text-ink/45">Assignments by contractor.</p>
             </div>
-          ))}
-        </div>
-      </section>
+            <CalendarCheck className="h-5 w-5 text-brand-600" />
+          </div>
+          <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {(data.byContractor || []).map((row) => (
+              <div
+                key={row.contractorId || 'unassigned'}
+                className="flex items-center justify-between rounded-xl border border-brand-900/10 bg-cream-50/60 px-4 py-3"
+              >
+                <span className="truncate text-sm font-medium text-ink/70">{row.name}</span>
+                <span className="ml-2 inline-flex min-w-[28px] justify-center rounded-full bg-brand-50 px-2 py-0.5 text-xs font-semibold tabular-nums text-brand-700">
+                  {row.count}
+                </span>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   );
 }
