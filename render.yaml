@@ -1,0 +1,44 @@
+# Render Blueprint for Vasati.
+# The API is a Node web service; the frontend is a static Vite build.
+# Render does not host MongoDB: create a free Atlas cluster and set MONGO_URI.
+# After the first deploy, run `npm run seed` once in the API shell.
+
+services:
+  - type: web
+    name: vasati-api
+    runtime: node
+    rootDir: backend
+    buildCommand: npm install
+    startCommand: npm start
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: MONGO_URI
+        sync: false          # MongoDB Atlas connection string
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRES_IN
+        value: "7d"
+      - key: CORS_ORIGIN
+        sync: false          # Static frontend URL, e.g. https://vasati-web.onrender.com
+      - key: RENT_GRACE_DAYS
+        value: "1"
+
+  - type: web
+    name: vasati-web
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm install && npm run build
+    staticPublishPath: dist
+    plan: free
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: VITE_API_URL
+        sync: false          # API URL, e.g. https://vasati-api.onrender.com
